@@ -12,4 +12,17 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'tensorflow': ['@tensorflow/tfjs', '@tensorflow/tfjs-backend-webgl', 'face-api.js'],
+          'charts': ['recharts'],
+        }
+      }
+    }
+  }
 })

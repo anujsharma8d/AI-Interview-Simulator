@@ -1,6 +1,16 @@
 node_modules/
 .env
+.env.local
+.env.production
 dist/
+build/
 .DS_Store
 *.log
 .kiro_tmp/
+
+# Deployment
+.vercel
+.netlify
+
+# Face API models (will be downloaded during build)
+client/public/models/

@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-// Base axios instance — all requests go through /api proxy
+// Base axios instance
 const api = axios.create({
-  // In dev, Vite proxies /api -> server (see vite.config.js).
-  // If you deploy client+server separately, set VITE_API_URL (e.g. http://localhost:8000/api).
+  // In production, use VITE_API_URL from environment
+  // In development, use /api proxy (see vite.config.js)
   baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 })
@@ -23,7 +23,7 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message ||
       (error.code === 'ERR_NETWORK'
-        ? 'Cannot reach the backend. Start the server on http://localhost:8000 (or set VITE_API_URL).'
+        ? 'Cannot reach the backend. Please check your connection.'
         : 'Something went wrong')
     return Promise.reject(new Error(message))
   }

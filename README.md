@@ -1,199 +1,223 @@
-# 🎯 InterviewAI — AI Interview Simulator
+# AI Interview Simulator 🎯
 
-A full-stack mock interview platform where you practice with an AI interviewer, get instant feedback, and track your progress over time.
-
----
+Full-stack AI-powered interview practice platform with real-time face analysis, voice input, and instant feedback.
 
 ## ✨ Features
 
-- **AI-Powered Questions** — GPT-4o-mini generates role-specific questions per difficulty
-- **Instant Feedback** — Score (0–10), strengths, weaknesses, improvement tips, model answers
-- **Voice Input** — Answer hands-free via Web Speech API
-- **Progress Dashboard** — Score trend charts, role performance, interview history
-- **Leaderboard** — Global rankings by average score
-- **JWT Auth** — Secure register/login with token-based sessions
-- **Dark UI** — Modern, minimal SaaS-style design with Tailwind CSS
+- 🤖 **AI-Generated Questions** - Role-specific interview questions powered by Groq AI
+- 🎤 **Voice Input** - Answer questions using speech-to-text
+- 📹 **Face Analysis** - Real-time facial expression and eye contact tracking
+- 📊 **Instant Feedback** - Detailed evaluation with strengths, weaknesses, and improvements
+- 🔐 **OTP Authentication** - Secure email verification for registration and login
+- 📈 **Progress Tracking** - Dashboard with performance analytics
+- 🏆 **Leaderboard** - Compare your scores with other users
 
----
+## 🚀 Quick Start (Local Development)
 
-## 🗂️ Project Structure
+### Prerequisites
+- Node.js 18+
+- MongoDB (local or Atlas)
+- Gmail account (for OTP emails)
 
-```
-/
-├── client/                  # React + Vite frontend
-│   ├── src/
-│   │   ├── pages/           # Home, Login, Register, Setup, Interview, Results, Dashboard, Leaderboard
-│   │   ├── components/      # Navbar, LoadingSpinner, ScoreBadge, ProtectedRoute
-│   │   ├── context/         # AuthContext (JWT state)
-│   │   └── lib/             # Axios API instance
-│   └── ...
-│
-└── server/                  # Node.js + Express backend
-    ├── controllers/         # authController, interviewController, dashboardController
-    ├── models/              # User.js, Interview.js (Mongoose)
-    ├── routes/              # auth.js, interview.js, dashboard.js
-    ├── middleware/          # auth.js (JWT protect)
-    └── index.js             # Entry point
-```
+### Installation
 
----
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd ai-interview-simulator
+   ```
 
-## ⚙️ Prerequisites
+2. **Install dependencies**
+   ```bash
+   npm run install:all
+   ```
 
-- **Node.js** v18+
-- **MongoDB** — local install or [MongoDB Atlas](https://www.mongodb.com/atlas) (free tier)
-- **OpenAI API Key** — [platform.openai.com](https://platform.openai.com)
+3. **Configure environment variables**
+   
+   Create `server/.env`:
+   ```bash
+   PORT=8000
+   MONGODB_URI=mongodb://localhost:27017/ai-interview-simulator
+   JWT_SECRET=your_secret_key_here
+   GROQ_API_KEY=your_groq_api_key
+   EMAIL_SERVICE=gmail
+   EMAIL_USER=your_gmail@gmail.com
+   EMAIL_PASS=your_gmail_app_password
+   CLIENT_URL=http://localhost:3000
+   ```
 
----
+4. **Download face analysis models**
+   ```bash
+   cd client
+   npm run download-models
+   cd ..
+   ```
 
-## 🚀 Setup & Run
+5. **Start development servers**
+   ```bash
+   # Terminal 1 - Backend
+   npm run dev:server
 
-### 1. Clone / open the project
+   # Terminal 2 - Frontend
+   npm run dev:client
+   ```
 
-```bash
-# Already in the project directory
-```
+6. **Open browser**
+   - Frontend: http://localhost:3000
+   - Backend: http://localhost:8000
 
-### 2. Configure environment variables
+## 📦 Deployment
 
-Edit `server/.env`:
+### Vercel (Recommended)
 
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/ai-interview-simulator
-JWT_SECRET=your_super_secret_key_here
-OPENAI_API_KEY=sk-...your_openai_key...
-CLIENT_URL=http://localhost:5173
-```
+See [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) for detailed instructions.
 
-> **MongoDB Atlas**: Replace `MONGODB_URI` with your Atlas connection string.
-> **OpenAI**: Get your key at https://platform.openai.com/api-keys
-
-### 3. Start MongoDB (if running locally)
-
-```bash
-# macOS (Homebrew)
-brew services start mongodb-community
-
-# Windows
-net start MongoDB
-
-# Or use MongoDB Atlas — no local install needed
-```
-
-### 4. Run the backend
-
-Open a terminal:
-
-```bash
-cd server
-npm run dev
-# Server starts on http://localhost:5000
-```
-
-### 5. Run the frontend
-
-Open another terminal:
-
-```bash
-cd client
-npm run dev
-# App opens on http://localhost:5173
-```
-
----
-
-## 🔑 Environment Variables
-
-| Variable | Description | Required |
-|---|---|---|
-| `PORT` | Server port (default: 5000) | No |
-| `MONGODB_URI` | MongoDB connection string | Yes |
-| `JWT_SECRET` | Secret for signing JWT tokens | Yes |
-| `OPENAI_API_KEY` | Your OpenAI API key | Yes |
-| `CLIENT_URL` | Frontend URL for CORS | Yes |
-
----
-
-## 📡 API Endpoints
-
-### Auth
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register new user |
-| POST | `/api/auth/login` | Login, returns JWT |
-| GET | `/api/auth/me` | Get current user (protected) |
-
-### Interview
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/interview/start` | Start a new interview session |
-| POST | `/api/interview/question` | Get next AI-generated question |
-| POST | `/api/interview/evaluate` | Submit answer, get AI feedback |
-| GET | `/api/interview/:id` | Get interview by ID |
-| PATCH | `/api/interview/:id/abandon` | Abandon an interview |
-
-### Dashboard
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/dashboard/stats` | Aggregated user stats + charts |
-| GET | `/api/dashboard/interviews` | Paginated interview history |
-| GET | `/api/dashboard/leaderboard` | Top 10 global rankings |
-
----
-
-## 🧠 AI Prompt Design
-
-**Question generation** — System prompt includes role, difficulty, mode, and previously asked questions to avoid repetition.
-
-**Answer evaluation** — Returns structured JSON:
-```json
-{
-  "score": 7,
-  "strengths": ["Clear explanation", "Good examples"],
-  "weaknesses": ["Missing edge cases"],
-  "improvement": "Discuss time complexity trade-offs",
-  "correct_answer": "The ideal answer would cover..."
-}
-```
-
----
-
-## 🎤 Voice Input
-
-Uses the browser's built-in **Web Speech API** (`webkitSpeechRecognition`). Works in Chrome and Edge. Click the microphone icon in the interview screen to start/stop recording.
-
----
+**Quick Steps:**
+1. Deploy backend to Vercel (root: `server`)
+2. Deploy frontend to Vercel (root: `client`)
+3. Set environment variables in Vercel dashboard
+4. Update `CLIENT_URL` in backend and `VITE_API_URL` in frontend
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18, Vite, Tailwind CSS, Recharts |
-| Backend | Node.js, Express |
-| Database | MongoDB, Mongoose |
-| Auth | JWT (jsonwebtoken), bcryptjs |
-| AI | OpenAI API (gpt-4o-mini) |
-| HTTP Client | Axios |
+### Frontend
+- React 18
+- Vite
+- TailwindCSS
+- TensorFlow.js + face-api.js
+- Recharts
+- React Router
+- Axios
+
+### Backend
+- Node.js + Express
+- MongoDB + Mongoose
+- JWT Authentication
+- Nodemailer (OTP emails)
+- Groq AI SDK
+- Express Validator
+
+## 📁 Project Structure
+
+```
+ai-interview-simulator/
+├── client/                 # Frontend React app
+│   ├── public/
+│   │   └── models/        # Face-api.js models (auto-downloaded)
+│   ├── src/
+│   │   ├── components/    # Reusable components
+│   │   ├── context/       # React context (Auth)
+│   │   ├── lib/           # Utilities (API, face analysis)
+│   │   └── pages/         # Route pages
+│   └── package.json
+├── server/                # Backend Express API
+│   ├── controllers/       # Route controllers
+│   ├── middleware/        # Auth middleware
+│   ├── models/           # MongoDB models
+│   ├── routes/           # API routes
+│   ├── services/         # Email service
+│   └── package.json
+└── package.json          # Root package.json
+```
+
+## 🔑 Environment Variables
+
+### Backend (`server/.env`)
+- `MONGODB_URI` - MongoDB connection string
+- `JWT_SECRET` - Secret for JWT tokens
+- `GROQ_API_KEY` - Groq AI API key
+- `EMAIL_USER` - Gmail address
+- `EMAIL_PASS` - Gmail app password
+- `CLIENT_URL` - Frontend URL
+- `PORT` - Server port (default: 8000)
+
+### Frontend (`client/.env.production`)
+- `VITE_API_URL` - Backend API URL
+
+## 🧪 Testing
+
+```bash
+# Test backend health
+curl http://localhost:8000/api/health
+
+# Test frontend build
+cd client && npm run build
+
+# Test production build locally
+npm run build
+npm start
+```
+
+## 📝 API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/auth/verify-otp` - Verify OTP
+- `POST /api/auth/resend-otp` - Resend OTP
+- `GET /api/auth/me` - Get current user
+
+### Interview
+- `POST /api/interview/start` - Start new interview
+- `POST /api/interview/question` - Get next question
+- `POST /api/interview/evaluate` - Submit answer for evaluation
+- `GET /api/interview/:id` - Get interview details
+
+### Dashboard
+- `GET /api/dashboard/stats` - Get user statistics
+- `GET /api/dashboard/history` - Get interview history
+- `GET /api/dashboard/leaderboard` - Get leaderboard
+
+## 🎨 Features in Detail
+
+### Face Analysis
+- Real-time facial expression detection (7 emotions)
+- Eye contact tracking using facial landmarks
+- Confidence scoring based on expressions
+- Engagement metrics during answers
+- Combined with AI feedback for comprehensive evaluation
+
+### OTP Authentication
+- Secure email verification for registration
+- Two-factor authentication for login
+- 10-minute OTP expiry
+- Rate limiting and attempt tracking
+- Beautiful HTML email templates
+
+### AI Feedback
+- Detailed scoring (0-10)
+- Strengths and weaknesses analysis
+- Actionable improvement suggestions
+- Model answers for comparison
+- Non-verbal communication insights
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
+
+## 📄 License
+
+MIT License - feel free to use this project for learning or commercial purposes.
+
+## 🆘 Support
+
+For deployment issues, see:
+- [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) - Vercel deployment guide
+- [DEPLOYMENT.md](./DEPLOYMENT.md) - General deployment guide
+
+## 🎯 Roadmap
+
+- [ ] Video recording of interview sessions
+- [ ] Advanced analytics dashboard
+- [ ] Custom question banks
+- [ ] Interview scheduling
+- [ ] Peer review system
+- [ ] Mobile app
 
 ---
 
-## 🔒 Security Notes
-
-- Passwords are hashed with bcrypt (12 rounds)
-- JWT tokens expire after 7 days
-- All interview routes are protected by auth middleware
-- Users can only access their own interview data
-- Input validation via express-validator
-
----
-
-## 🐛 Troubleshooting
-
-**"OpenAI quota exceeded"** — Check your OpenAI billing at platform.openai.com/usage
-
-**MongoDB connection error** — Ensure MongoDB is running or your Atlas URI is correct
-
-**CORS error** — Make sure `CLIENT_URL` in `.env` matches your frontend URL exactly
-
-**Voice input not working** — Use Chrome or Edge; Safari has limited support
+Built with ❤️ using React, Node.js, and AI
